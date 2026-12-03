@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com"
+        xmlns:x="http://microsoft.com"
+        x:Class="RandomizerX3D.Views.ConfirmDialog"
+        Title="Подтверждение" Width="420" Height="180"
+        WindowStartupLocation="CenterOwner" CanResize="False">
+	<StackPanel Margin="20" Spacing="20">
+		<TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="14"/>
+		<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+			<Button Content="Отмена" Click="OnCancelClick" Width="90"/>
+			<Button Content="Подтвердить" Click="OnConfirmClick" Classes="accent" Width="110"/>
+		</StackPanel>
+	</StackPanel>
+</Window>
