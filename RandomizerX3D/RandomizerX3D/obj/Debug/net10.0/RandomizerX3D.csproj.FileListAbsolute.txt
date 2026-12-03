@@ -1,7 +1,0 @@
-C:\Users\User\source\repos\RandomizerX3D\RandomizerX3D\obj\Debug\net10.0\RandomizerX3D.csproj.AssemblyReference.cache
-C:\Users\User\source\repos\RandomizerX3D\RandomizerX3D\obj\Debug\net10.0\Avalonia\Resources.Inputs.cache
-C:\Users\User\source\repos\RandomizerX3D\RandomizerX3D\obj\Debug\net10.0\Avalonia\resources
-C:\Users\User\source\repos\RandomizerX3D\RandomizerX3D\obj\Debug\net10.0\RandomizerX3D.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\User\source\repos\RandomizerX3D\RandomizerX3D\obj\Debug\net10.0\RandomizerX3D.AssemblyInfoInputs.cache
-C:\Users\User\source\repos\RandomizerX3D\RandomizerX3D\obj\Debug\net10.0\RandomizerX3D.AssemblyInfo.cs
-C:\Users\User\source\repos\RandomizerX3D\RandomizerX3D\obj\Debug\net10.0\RandomizerX3D.csproj.CoreCompileInputs.cache
