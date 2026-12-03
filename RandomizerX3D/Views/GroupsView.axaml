@@ -1,0 +1,123 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RandomizerX3D.ViewModels"
+             x:Class="RandomizerX3D.Views.GroupsView"
+             x:DataType="vm:GroupsViewModel"
+             x:CompileBindings="False"
+             x:Name="Root">
+
+	<TabControl>
+		<!-- Вкладка 1: Учебные группы -->
+		<TabItem Header="Учебные группы (основной состав)">
+			<Grid ColumnDefinitions="260, *" Margin="12" ColumnSpacing="16">
+				<Border Grid.Column="0" Background="#F3F4F6" CornerRadius="8" Padding="12">
+					<DockPanel>
+						<StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
+							<TextBlock Text="Учебные группы" FontWeight="Bold" FontSize="15"/>
+							<Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+								<TextBox Grid.Column="0" PlaceholderText="Название..." Text="{Binding NewGroupName}"/>
+								<Button Grid.Column="1" Content="+" Command="{Binding AddGroupCommand}" Classes="accent"/>
+							</Grid>
+							<Button Content="Удалить группу" IsVisible="{Binding IsEditMode}" Command="{Binding DeleteGroupCommand}" HorizontalAlignment="Stretch"/>
+						</StackPanel>
+						<ListBox ItemsSource="{Binding AppState.AcademicGroups}" SelectedItem="{Binding SelectedGroup}">
+							<ListBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</DockPanel>
+				</Border>
+
+				<DockPanel Grid.Column="1">
+					<StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
+						<Grid ColumnDefinitions="*, Auto">
+							<TextBox Grid.Column="0" PlaceholderText="Поиск по ФИО..." Text="{Binding SearchQuery}" Width="300" HorizontalAlignment="Left"/>
+							<ToggleSwitch Grid.Column="1" Content="Режим редактирования состава" IsChecked="{Binding IsEditMode}"/>
+						</Grid>
+						<Border Background="#EFF6FF" CornerRadius="6" Padding="10" IsVisible="{Binding IsEditMode}">
+							<Grid ColumnDefinitions="*, *, *, Auto" ColumnSpacing="8">
+								<TextBox Grid.Column="0" PlaceholderText="Фамилия *" Text="{Binding NewLastName}"/>
+								<TextBox Grid.Column="1" PlaceholderText="Имя *" Text="{Binding NewFirstName}"/>
+								<TextBox Grid.Column="2" PlaceholderText="Отчество" Text="{Binding NewMiddleName}"/>
+								<Button Grid.Column="3" Content="Добавить" Command="{Binding AddStudentCommand}" Classes="accent"/>
+							</Grid>
+						</Border>
+					</StackPanel>
+
+					<ListBox ItemsSource="{Binding FilteredStudents}">
+						<ListBox.ItemTemplate>
+							<DataTemplate>
+								<Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="12">
+									<TextBlock Grid.Column="0" Text="{Binding Model.FullName}" VerticalAlignment="Center"/>
+									<CheckBox Grid.Column="1" Content="Отсутствует" IsChecked="{Binding IsAbsent}"/>
+									<Button Grid.Column="2" Content="Удалить"
+                                            IsVisible="{Binding #Root.DataContext.IsEditMode}"
+                                            Command="{Binding #Root.DataContext.DeleteStudentCommand}"
+                                            CommandParameter="{Binding}"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+				</DockPanel>
+			</Grid>
+		</TabItem>
+
+		<!-- Вкладка 2: Временные группы -->
+		<TabItem Header="Временные группы (подгруппы)">
+			<Grid ColumnDefinitions="260, *" Margin="12" ColumnSpacing="16">
+				<Border Grid.Column="0" Background="#F3F4F6" CornerRadius="8" Padding="12">
+					<DockPanel>
+						<StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
+							<TextBlock Text="Временные группы" FontWeight="Bold" FontSize="15"/>
+							<Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+								<TextBox Grid.Column="0" PlaceholderText="Название..." Text="{Binding NewTempGroupName}"/>
+								<Button Grid.Column="1" Content="+" Command="{Binding AddTempGroupCommand}" Classes="accent"/>
+							</Grid>
+							<Button Content="Удалить временную группу" Command="{Binding DeleteTempGroupCommand}" HorizontalAlignment="Stretch"/>
+						</StackPanel>
+						<ListBox ItemsSource="{Binding AppState.TemporaryGroups}" SelectedItem="{Binding SelectedTempGroup}">
+							<ListBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</DockPanel>
+				</Border>
+
+				<DockPanel Grid.Column="1">
+					<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+						<ComboBox Width="300" ItemsSource="{Binding AppState.Students}" SelectedItem="{Binding StudentToAddToTemp}" PlaceholderText="Выберите студента...">
+							<ComboBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding FullName}"/>
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+						<Button Content="Добавить в группу" Command="{Binding AddToTempGroupCommand}" Classes="accent"/>
+					</StackPanel>
+
+					<ListBox ItemsSource="{Binding TempGroupMembers}">
+						<ListBox.ItemTemplate>
+							<DataTemplate>
+								<Grid ColumnDefinitions="*, Auto">
+									<TextBlock Grid.Column="0" Text="{Binding FullName}" VerticalAlignment="Center"/>
+									<Button Grid.Column="1" Content="Убрать"
+                                            Command="{Binding #Root.DataContext.RemoveFromTempGroupCommand}"
+                                            CommandParameter="{Binding}"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+				</DockPanel>
+			</Grid>
+		</TabItem>
+	</TabControl>
+</UserControl>
+
+
+
+
+

@@ -1,0 +1,220 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RandomizerX3D.ViewModels"
+        xmlns:views="using:RandomizerX3D.Views"
+        xmlns:controls="using:RandomizerX3D.Controls"
+        x:Class="RandomizerX3D.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="False"
+        Title="RandomizerX3D — Система случайного выбора и распределения"
+        Width="1200"
+        Height="740">
+
+	<TabControl Margin="8">
+		<!-- ВКЛАДКА 1: РУЛЕТКА -->
+		<TabItem Header="Рулетка">
+			<Grid ColumnDefinitions="270, *, 300" Margin="12" ColumnSpacing="16">
+				<Border Grid.Column="0" Background="#F3F4F6" CornerRadius="8" Padding="14">
+					<StackPanel Spacing="10">
+						<TextBlock Text="Группа" FontWeight="Bold"/>
+						<ComboBox ItemsSource="{Binding GroupSources}"
+                                  SelectedItem="{Binding SelectedWheelSource}"
+                                  HorizontalAlignment="Stretch">
+							<ComboBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding DisplayName}"/>
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+
+						<TextBlock Text="Режим операции" FontWeight="Bold" Margin="0,6,0,0"/>
+						<ComboBox SelectedIndex="{Binding SelectedModeIndex}" HorizontalAlignment="Stretch">
+							<ComboBoxItem Content="Одиночный выбор"/>
+							<ComboBoxItem Content="Множественный выбор (N)"/>
+							<ComboBoxItem Content="Случайная очерёдность"/>
+						</ComboBox>
+
+						<StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding SelectedModeIndex}">
+							<TextBlock Text="Количество:" VerticalAlignment="Center"/>
+							<NumericUpDown Value="{Binding MultipleCount}" Minimum="1" Maximum="50" Width="110"/>
+						</StackPanel>
+
+						<Separator Margin="0,4"/>
+						<CheckBox Content="Адаптивный выбор (веса)" IsChecked="{Binding UseAdaptiveMode}"/>
+						<CheckBox Content="Запрет повторов подряд" IsChecked="{Binding PreventRepeats}"/>
+						<CheckBox Content="Быстрый режим (без анимации)" IsChecked="{Binding IsFastMode}"/>
+
+						<Button Content="Запустить"
+                                Command="{Binding SpinCommand}"
+                                CommandParameter="{Binding #Wheel}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Classes="accent"
+                                Margin="0,8,0,0"/>
+					</StackPanel>
+				</Border>
+
+				<Grid Grid.Column="1" RowDefinitions="Auto, *">
+					<Border Grid.Row="0" Background="#EFF6FF" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+						<TextBlock Text="{Binding WinnerAnnouncement}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"
+                                   TextWrapping="Wrap"/>
+					</Border>
+					<controls:RouletteWheelControl x:Name="Wheel"
+                                                   Grid.Row="1"
+                                                   Segments="{Binding WheelSegments}"/>
+				</Grid>
+
+				<Border Grid.Column="2" Background="#F3F4F6" CornerRadius="8" Padding="14">
+					<DockPanel>
+						<TextBlock DockPanel.Dock="Top"
+                                   Text="Список результата / Очерёдность"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,8"/>
+						<ListBox ItemsSource="{Binding BatchResultList}"/>
+					</DockPanel>
+				</Border>
+			</Grid>
+		</TabItem>
+
+		<!-- ВКЛАДКА 2: ГРУППЫ -->
+		<TabItem Header="Группы и посещаемость">
+			<views:GroupsView DataContext="{Binding GroupsVM}"/>
+		</TabItem>
+
+		<!-- ВКЛАДКА 3: ЗАДАНИЯ -->
+		<TabItem Header="Задания и распределение" DataContext="{Binding TasksAndTeamsVM}">
+			<Grid ColumnDefinitions="320, *" Margin="12" ColumnSpacing="16">
+				<Border Grid.Column="0" Background="#F3F4F6" CornerRadius="8" Padding="12">
+					<DockPanel>
+						<StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+							<TextBlock Text="Наборы заданий" FontWeight="Bold"/>
+							<Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+								<TextBox Grid.Column="0" PlaceholderText="Новый набор..." Text="{Binding NewSetName}"/>
+								<Button Grid.Column="1" Content="+" Command="{Binding AddSetCommand}" Classes="accent"/>
+							</Grid>
+							<ComboBox ItemsSource="{Binding AppState.AssignmentSets}"
+                                      SelectedItem="{Binding SelectedSet}"
+                                      HorizontalAlignment="Stretch">
+								<ComboBox.ItemTemplate>
+									<DataTemplate>
+										<TextBlock Text="{Binding Name}"/>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+
+							<TextBlock Text="Добавить вариант / задачу:" FontWeight="SemiBold" Margin="0,6,0,0"/>
+							<Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+								<TextBox Grid.Column="0" PlaceholderText="Текст задания..." Text="{Binding NewTaskTitle}"/>
+								<Button Grid.Column="1" Content="+" Command="{Binding AddTaskCommand}"/>
+							</Grid>
+
+							<Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+								<NumericUpDown Grid.Column="0" Value="{Binding GenerateVariantsCount}" Minimum="1" Maximum="100"/>
+								<Button Grid.Column="1" Content="Сгенерировать N вар." Command="{Binding GenerateVariantsCommand}"/>
+							</Grid>
+						</StackPanel>
+
+						<ListBox ItemsSource="{Binding SelectedSet.Items}">
+							<ListBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding Title}"/>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</DockPanel>
+				</Border>
+
+				<DockPanel Grid.Column="1">
+					<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+						<ComboBox Width="230" ItemsSource="{Binding GroupSources}" SelectedItem="{Binding SelectedSource}">
+							<ComboBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding DisplayName}"/>
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+						<CheckBox Content="Разрешить повторы" IsChecked="{Binding AllowRepeats}"/>
+						<Button Content="Распределить" Command="{Binding DistributeAssignmentsCommand}" Classes="accent"/>
+						<Button Content="Копировать" Command="{Binding CopyAssignmentsToClipboardCommand}"/>
+					</StackPanel>
+					<TextBlock DockPanel.Dock="Top" Text="{Binding AssignmentStatus}" Foreground="Gray" Margin="0,0,0,8"/>
+
+					<ListBox ItemsSource="{Binding AssignmentResults}">
+						<ListBox.ItemTemplate>
+							<DataTemplate>
+								<Grid ColumnDefinitions="*, *">
+									<TextBlock Grid.Column="0" Text="{Binding StudentName}" FontWeight="SemiBold"/>
+									<TextBlock Grid.Column="1" Text="{Binding TaskTitle}"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+				</DockPanel>
+			</Grid>
+		</TabItem>
+
+		<!-- ВКЛАДКА 4: КОМАНДЫ -->
+		<TabItem Header="Команды" DataContext="{Binding TasksAndTeamsVM}">
+			<DockPanel Margin="12">
+				<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+					<ComboBox Width="220" ItemsSource="{Binding GroupSources}" SelectedItem="{Binding SelectedSource}">
+						<ComboBox.ItemTemplate>
+							<DataTemplate>
+								<TextBlock Text="{Binding DisplayName}"/>
+							</DataTemplate>
+						</ComboBox.ItemTemplate>
+					</ComboBox>
+					<NumericUpDown Value="{Binding TeamParameterValue}" Minimum="1" Maximum="30" Width="100"/>
+					<CheckBox Content="Макс. размер команды (вместо кол-ва)" IsChecked="{Binding ByMaxTeamSize}"/>
+					<Button Content="Сформировать команды" Command="{Binding BuildTeamsCommand}" Classes="accent"/>
+					<TextBox Width="160" PlaceholderText="Префикс группы..." Text="{Binding NewSavedTempGroupName}"/>
+					<Button Content="Сохранить как врем. группы" Command="{Binding SaveTeamsAsTempGroupsCommand}"/>
+				</StackPanel>
+				<TextBlock DockPanel.Dock="Top" Text="{Binding TeamStatus}" Foreground="Gray" Margin="0,0,0,8"/>
+
+				<ListBox ItemsSource="{Binding TeamResults}">
+					<ListBox.ItemTemplate>
+						<DataTemplate>
+							<StackPanel Spacing="4" Margin="0,4">
+								<TextBlock Text="{Binding TeamName}" FontWeight="Bold" FontSize="15"/>
+								<TextBlock Text="{Binding MembersText}" TextWrapping="Wrap"/>
+							</StackPanel>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+			</DockPanel>
+		</TabItem>
+
+		<!-- ВКЛАДКА 5: ИСТОРИЯ -->
+		<TabItem Header="История операций">
+			<DockPanel Margin="12">
+				<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+					<TextBox Width="320" PlaceholderText="Фильтр по группе, типу или студенту..." Text="{Binding HistoryFilter}"/>
+					<Button Content="Очистить журнал" Command="{Binding ClearHistoryCommand}"/>
+				</StackPanel>
+
+				<ListBox ItemsSource="{Binding FilteredHistory}">
+					<ListBox.ItemTemplate>
+						<DataTemplate>
+							<Grid ColumnDefinitions="150, 180, 180, *" ColumnSpacing="10">
+								<TextBlock Grid.Column="0" Text="{Binding FormattedDate}" Foreground="Gray"/>
+								<TextBlock Grid.Column="1" Text="{Binding GroupName}" FontWeight="SemiBold"/>
+								<TextBlock Grid.Column="2" Text="{Binding OperationType}"/>
+								<TextBlock Grid.Column="3" Text="{Binding ResultSummary}" TextWrapping="Wrap"/>
+							</Grid>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+			</DockPanel>
+		</TabItem>
+	</TabControl>
+</Window>
+				
+
+
+
+
+
